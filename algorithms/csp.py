@@ -89,8 +89,13 @@ def revise(csp, x, y, domains):
       entre ese par de tareas, respetando la dirección de las precedencias.
     - Si elimina elementos mientras recorre una lista, itere sobre una copia.
     """
-    # TODO: Add your code here
-    raise NotImplementedError
+    revised = False
+    for vx in list(domains[x]):
+        # Sin soporte -> ningún valor de y es compatible con vx.
+        if not any(csp.compatible(x, vx, y, vy) for vy in domains[y]):
+            domains[x].remove(vx)
+            revised = True
+    return revised
     # FIN DEL BLOQUE DEL ESTUDIANTE
 
 
@@ -104,8 +109,17 @@ def ac3(csp, domains):
       csp.neighbors[x] contiene los vecinos de x.
     - revise(csp, x, y, domains) retorna si modificó domains[x].
     """
-    # TODO: Add your code here
-    raise NotImplementedError
+    queue = deque((x, y) for x in csp.variables for y in csp.neighbors[x])
+    while queue:
+        x, y = queue.popleft()
+        if revise(csp, x, y, domains):
+            if not domains[x]:
+                return False
+            # Si cambió x, hay que volver a revisar los arcos que llegan a x.
+            for z in csp.neighbors[x]:
+                if z != y:
+                    queue.append((z, x))
+    return True
     # FIN DEL BLOQUE DEL ESTUDIANTE
 
 
