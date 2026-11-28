@@ -132,8 +132,42 @@ def select_unassigned_variable(csp, assignment, domains):
     - csp.neighbors[x] contiene sus vecinos; csp.variables conserva el orden
       original para los desempates.
     """
-    # TODO: Add your code here
-    raise NotImplementedError
+    unassigned = [x for x in csp.variables if x not in assignment]
+
+    best = unassigned[0]
+
+    best_count = sum(
+        1 for value in domains[best]
+        if csp.consistent(best, value, assignment)
+    )
+
+    best_degree = sum(
+        1 for neighbor in csp.neighbors[best]
+        if neighbor not in assignment
+    )
+
+    for variable in unassigned[1:]:
+        count = sum(
+            1 for value in domains[variable]
+            if csp.consistent(variable, value, assignment)
+        )
+
+        degree = sum(
+            1 for neighbor in csp.neighbors[variable]
+            if neighbor not in assignment
+        )
+
+        if count < best_count:
+            best = variable
+            best_count = count
+            best_degree = degree
+
+        elif count == best_count and degree > best_degree:
+            best = variable
+            best_count = count
+            best_degree = degree
+
+    return best
     # FIN DEL BLOQUE DEL ESTUDIANTE
 
 
@@ -150,6 +184,26 @@ def order_domain_values(csp, variable, assignment, domains):
     - csp.compatible(variable, valor, vecino, valor_vecino) comprueba cada par
       sin modificar los dominios.
     """
-    # TODO: Add your code here
-    raise NotImplementedError
+    values = []
+
+    for value in domains[variable]:
+        if not csp.consistent(variable, value, assignment):
+            continue
+
+        eliminated = 0
+
+        for neighbor in csp.neighbors[variable]:
+            if neighbor in assignment:
+                continue
+
+            for neighbor_value in domains[neighbor]:
+                if csp.consistent(neighbor, neighbor_value, assignment):
+                    if not csp.compatible(variable, value, neighbor, neighbor_value):
+                        eliminated += 1
+
+        values.append((value, eliminated))
+
+    values.sort(key=lambda item: item[1])
+
+    return [value for value, _ in values]
     # FIN DEL BLOQUE DEL ESTUDIANTE
